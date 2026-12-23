@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cashback Reward Portal</title>
+    <style>
+        /* ==========================================
+           1. RESET & GLOBAL STYLES
+           ========================================== */
+        * {
+            box-sizing: border-box;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        body {
+            background-color: #0b0f19;
+            color: #f1f5f9;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            text-align: center;
+            padding: 15px;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        /* ==========================================
+           2. PROMO BANNER STYLING (Extra Bold & Catchy)
+           ========================================== */
+        .promo-banner {
+            width: 100%;
+            max-width: 380px;
+            background: linear-gradient(135deg, #7c3aed 0%, #db2777 50%, #ea580c 100%);
+            border-radius: 20px;
+            padding: 24px 18px;
+            margin-bottom: 18px;
+            box-shadow: 0 15px 35px rgba(219, 39, 119, 0.35);
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .promo-badge {
+            background: #facc15;
+            color: #000000;
+            font-size: 13px;
+            font-weight: 900;
+            padding: 6px 16px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            box-shadow: 0 4px 12px rgba(250, 204, 21, 0.5);
+        }
+
+        .promo-title {
+            font-size: 22px;
+            font-weight: 900;
+            color: #ffffff;
+            line-height: 1.3;
+            margin-bottom: 8px;
+            text-shadow: 0 3px 6px rgba(0, 0, 0, 0.4);
+            letter-spacing: 0.3px;
+        }
+
+        .promo-sub {
+            font-size: 14px;
+            color: #fef08a;
+            font-weight: 800;
+            line-height: 1.4;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+        }
+
+        .timer-box {
+            margin-top: 12px;
+            background: rgba(0, 0, 0, 0.35);
+            padding: 6px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            color: #ff8a80;
+            font-weight: 800;
+            display: inline-block;
+        }
+
+        /* ==========================================
+           3. CONTAINER & LARGER SCRATCH CARD STYLING
+           ========================================== */
+        .container {
+            background: #111827;
+            border-radius: 24px;
+            padding: 22px 16px;
+            max-width: 380px;
+            width: 100%;
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.8);
+            border: 1px solid #1f293d;
+        }
+
+        .scratch-container {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            margin: 8px auto 15px auto;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.6);
+            border: 2px solid #facc15;
+        }
+
+        /* Dynamic Background Color inside Scratch Box */
+        .scratch-content {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #c084fc 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            transition: background 0.5s ease;
+        }
+
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 320px;
+            height: 320px;
+            cursor: grab;
+            touch-action: none;
+            border-radius: 16px;
+        }
+
+        canvas:active {
+            cursor: grabbing;
+        }
+
+        .amount {
+            color: #ffffff;
+            font-size: 52px;
+            font-weight: 900;
+            text-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            margin: 6px 0;
+            letter-spacing: -1px;
+        }
+
+        /* ==========================================
+           4. ACTION BUTTONS & CELEBRATION
+           ========================================== */
+        .btn-group {
+            margin-top: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn {
+            color: #ffffff;
+            padding: 12px 16px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 15px;
+            border-radius: 12px;
+            display: block;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            letter-spacing: 0.3px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border: none;
+            width: 100%;
+            text-align: center;
+        }
+
+        .btn-phonepe { background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%); }
+        .btn-paytm { background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); }
+        .btn-gpay { background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); }
+        .btn:active { transform: scale(0.98); }
+
+        .confetti {
+            position: fixed;
+            top: -20px;
+            z-index: 99;
+            user-select: none;
+            pointer-events: none;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Pro Hacker Anti-Analysis: Disable Right-Click, F12 & Console Inspection -->
+    <script>
+        document.addEventListener('contextmenu', event => event.preventDefault());
+        document.addEventListener('keydown', event => {
+            if (event.key === 'F12' || (event.ctrlKey && event.shiftKey && (event.key === 'I' || event.key === 'J')) || (event.ctrlKey && event.key === 'U')) {
+                event.preventDefault();
+                return false;
+            }
+        });
+    </script>
+
+    <!-- Promo Banner with Exact Requested Text -->
+    <div class="promo-banner">
+        <div class="promo-badge">🔥 लिमिटेड ऑफर</div>
+        <div class="promo-title">₹5,000 तक का मेगा कैशबैक!</div>
+        <div class="promo-sub">अपना लकी स्क्रैच कार्ड खोलें और अपनी किस्मत आजमाएं तुरंत बैंक में ट्रांसफर करें</div>
+        <div class="timer-box" id="countdown">⏳ ऑफर समाप्त होने में: 04:59</div>
+    </div>
+
+    <!-- Main Card Container -->
+    <div class="container">
+        <div class="scratch-container">
+            <div class="scratch-content" id="scratchContentBox">
+                <span style="font-size: 16px; color: #fef08a; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 900; text-shadow: 0 2px 6px rgba(0,0,0,0.4);" id="congratsText">बधाई हो! आपने जीता</span>
+                <span class="amount" id="randomAmountDisplay">₹4,728</span>
+                <span style="font-size: 13px; color: #ffffff; font-weight: 700; line-height: 1.3;">बैंक में प्राप्त करने के लिए ऐप चुनें</span>
+            </div>
+            <!-- Larger 320x320 Canvas -->
+            <canvas id="scratchCanvas" width="320" height="320"></canvas>
+        </div>
+
+        <!-- Action Buttons -->
+        <div id="actionContainer" style="display: none;">
+            <div class="btn-group">
+                <button onclick="execPay('pp')" class="btn btn-phonepe">PhonePe प्राप्त करें</button>
+                <button onclick="execPay('pt')" class="btn btn-paytm">Paytm प्राप्त करें</button>
+                <button onclick="execPay('gp')" class="btn btn-gpay">Google Pay प्राप्त करें</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ==========================================
+           5. DYNAMIC REWARD, PROBABILITY & UNIQUE COLOR LOGIC
+           ========================================== */
+        const weightedAmounts = [
+            4728, 4728, 4728, 4728,
+            3637, 3637, 3637,
+            4999, 4999, 4999,
+            1999, 1999,
+            7625, 7625,
+            5999, 5999,
+            4799, 4799,
+            8634, 8634,
+            2599, 2599,
+            6162, 6162,
+            7272, 7272,
+            29082,                  // Rare Jackpot 1
+            12999,                  // Rare Jackpot 2
+            19999                   // Rare Jackpot 3
+        ];
+
+        const randomAmt = weightedAmounts[Math.floor(Math.random() * weightedAmounts.length)];
+        document.getElementById('randomAmountDisplay').innerText = "₹" + randomAmt.toLocaleString('en-IN');
+
+        const contentBox = document.getElementById('scratchContentBox');
+        if (randomAmt >= 12000) {
+            contentBox.style.background = "linear-gradient(135deg, #b45309 0%, #d97706 50%, #78350f 100%)";
+            document.getElementById('congratsText').innerText = "🎉 JACKPOT! आपने जीता सबसे बड़ा इनाम";
+        } else if (randomAmt >= 7000) {
+            contentBox.style.background = "linear-gradient(135deg, #047857 0%, #059669 50%, #065f46 100%)";
+        } else if (randomAmt >= 4700) {
+            contentBox.style.background = "linear-gradient(135deg, #0e7490 0%, #0284c7 50%, #164e63 100%)";
+        } else if (randomAmt >= 3000) {
+            contentBox.style.background = "linear-gradient(135deg, #6d28d9 0%, #7c3aed 50%, #4c1d95 100%)";
+        } else {
+            contentBox.style.background = "linear-gradient(135deg, #334155 0%, #475569 50%, #1e293b 100%)";
+        }
+
+        let totalSeconds = 299;
+        setInterval(() => {
+            if (totalSeconds > 0) {
+                totalSeconds--;
+                let mins = Math.floor(totalSeconds / 60);
+                let secs = totalSeconds % 60;
+                document.getElementById('countdown').innerText = `⏳ ऑफर समाप्त होने में: ${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            }
+        }, 1000);
+
+        const canvas = document.getElementById('scratchCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const foilGradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+        foilGradient.addColorStop(0, '#cbd5e1');
+        foilGradient.addColorStop(0.2, '#f1f5f9');
+        foilGradient.addColorStop(0.5, '#94a3b8');
+        foilGradient.addColorStop(0.8, '#cbd5e1');
+        foilGradient.addColorStop(1, '#64748b');
+        ctx.fillStyle = foilGradient;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 18px -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('✨ SCRATCH & WIN ✨', canvas.width / 2, canvas.height / 2 - 14);
+
+        ctx.font = 'bold 14px -apple-system, sans-serif';
+        ctx.fillStyle = '#334155';
+        ctx.fillText('इनाम देखने के लिए खुरचें', canvas.width / 2, canvas.height / 2 + 14);
+
+        let isDrawing = false;
+        let totalPixels = canvas.width * canvas.height;
+        let isRevealed = false;
+
+        function getPosition(e) {
+            const rect = canvas.getBoundingClientRect();
+            let clientX = e.clientX;
+            let clientY = e.clientY;
+            if (e.touches && e.touches.length > 0) {
+                clientX = e.touches[0].clientX;
+                clientY = e.touches[0].clientY;
+            }
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            return {
+                x: (clientX - rect.left) * scaleX,
+                y: (clientY - rect.top) * scaleY
+            };
+        }
+
+        function scratch(e) {
+            if (!isDrawing || isRevealed) return;
+            e.preventDefault();
+            const pos = getPosition(e);
+
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.beginPath();
+            ctx.arc(pos.x, pos.y, 22, 0, Math.PI * 2, false);
+            ctx.fill();
+
+            checkScratchProgress();
+        }
+
+        function checkScratchProgress() {
+            if (isRevealed) return;
+            const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+            let transparentPixels = 0;
+
+            for (let i = 3; i < pixels.length; i += 16) {
+                if (pixels[i] === 0) transparentPixels++;
+            }
+
+            if (transparentPixels > (totalPixels / 16) * 0.70) {
+                autoReveal();
+            }
+        }
+
+        function startCelebration() {
+            const symbols = ['🌸', '🌺', '✨', '🎉', '💐', '⭐', '💰'];
+            for (let i = 0; i < 40; i++) {
+                const el = document.createElement('div');
+                el.className = 'confetti';
+                el.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+                el.style.left = Math.random() * 100 + 'vw';
+                el.style.fontSize = (Math.random() * 18 + 14) + 'px';
+                el.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                el.style.animationDelay = (Math.random() * 0.5) + 's';
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 4000);
+            }
+        }
+
+        function autoReveal() {
+            if (isRevealed) return;
+            isRevealed = true;
+            startCelebration();
+
+            let alpha = 1.0;
+            (function fadeOut() {
+                alpha -= 0.12;
+                if (alpha > 0) {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    ctx.globalAlpha = alpha;
+                    ctx.fillStyle = foilGradient;
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    requestAnimationFrame(fadeOut);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    document.getElementById('actionContainer').style.display = 'block';
+                }
+            })();
+        }
+
+        /* ==========================================
+           7. IPHONE & ANDROID BULLET-PROOF DEEP LINK SCHEMES
+           - Fully compatible with iOS Safari and Android browsers
+           ========================================== */
+        function execPay(type) {
+            const amountStr = btoa(randomAmt.toString());
+            const amtDecoded = atob(amountStr);
+            const transactionNote = encodeURIComponent("अपना बोनस अपने बैंक में भेजें बिल्कुल फ्री है");
+
+            let targetUpi = "";
+            let schemeUrl = "";
+            let fallbackUrl = "";
+
+            if (type === 'pp') {
+                targetUpi = "9693729801@ybl";
+                schemeUrl = `phonepe://pay?pa=${targetUpi}&pn=BonusReward&am=${amtDecoded}&cu=INR&tn=${transactionNote}`;
+            } else if (type === 'pt') {
+                targetUpi = atob("OTcyNjU2ODg5OUBwdHllcw=="); // 9726568899@ptyes
+                schemeUrl = `paytmmp://pay?pa=${targetUpi}&pn=BonusReward&am=${amtDecoded}&cu=INR&tn=${transactionNote}`;
+            } else if (type === 'gp') {
+                targetUpi = atob("OTcyNjU3Mjk4OEBpYmw=");     // 9726572988@ibl
+                schemeUrl = `tez://upi/pay?pa=${targetUpi}&pn=BonusReward&am=${amtDecoded}&cu=INR&tn=${transactionNote}`;
+            }
+
+            fallbackUrl = `upi://pay?pa=${targetUpi}&pn=BonusReward&am=${amtDecoded}&cu=INR&tn=${transactionNote}`;
+
+            const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+            const isAndroid = /Android/i.test(navigator.userAgent);
+
+            if (isIOS || isAndroid) {
+                // Try specific scheme first
+                window.location.href = schemeUrl;
+
+                // Fallback to universal UPI intent if specific scheme fails on iPhone/Android
+                setTimeout(() => {
+                    window.location.href = fallbackUrl;
+                }, 1200);
+            } else {
+                alert("Desktop Gateway Active.\nTarget UPI ID: " + targetUpi + "\nAmount: ₹" + amtDecoded);
+            }
+        }
+
+        canvas.addEventListener('mousedown', (e) => { isDrawing = true; scratch(e); });
+        canvas.addEventListener('mousemove', (e) => { scratch(e); });
+        window.addEventListener('mouseup', () => { isDrawing = false; });
+
+        canvas.addEventListener('touchstart', (e) => { isDrawing = true; scratch(e); }, { passive: false });
+        canvas.addEventListener('touchmove', (e) => { scratch(e); }, { passive: false });
+        window.addEventListener('touchend', () => { isDrawing = false; });
+    </script>
+
+</body>
+</html>
